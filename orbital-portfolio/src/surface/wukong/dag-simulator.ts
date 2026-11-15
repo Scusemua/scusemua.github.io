@@ -42,6 +42,7 @@ export interface SimulatorSnapshot {
   readonly phase: SimPhase;
   readonly events: readonly SimEvent[];
   readonly kvStore: KvStore;
+  readonly generation: number;
 }
 
 export type SimPhase =
@@ -163,6 +164,7 @@ export class DagSimulator {
   private phaseTimer = 0;
   private executorIdCounter = 0;
   private totalNodes: number;
+  private _generation = 0;
 
   constructor(config: DagBoardConfig) {
     this.config = config;
@@ -174,6 +176,10 @@ export class DagSimulator {
     this.totalNodes = config.nodes.length;
 
     this.reset();
+  }
+
+  private dirty(): void {
+    this._generation++;
   }
 
   get snapshot(): SimulatorSnapshot {
@@ -188,6 +194,7 @@ export class DagSimulator {
       phase: this.simPhase,
       events: this.eventQueue,
       kvStore: this.kv,
+      generation: this._generation,
     };
   }
 
@@ -213,6 +220,7 @@ export class DagSimulator {
     this.executorIdCounter = 0;
     this.simPhase = "partitioning";
     this.phaseTimer = 0;
+    this.dirty();
   }
 
   update(delta: number): void {
@@ -251,10 +259,12 @@ export class DagSimulator {
       if (pw.kind === "kv") {
         const value = computeNodeValue(pw.taskId, this.config, this.kv);
         this.kv.set(pw.taskId, value);
+        this.dirty();
       } else {
         const child = this.nodeStates.get(pw.taskId);
         if (!child) continue;
         child.depCounter++;
+        this.dirty();
         if (child.depCounter >= child.depsTotal && child.status === "pending") {
           child.status = "ready";
           this.spawnExecutorIfNeeded(pw.taskId);
@@ -278,6 +288,7 @@ export class DagSimulator {
     if (this.phaseTimer >= PARTITION_DURATION) {
       this.simPhase = "invoking-leaves";
       this.phaseTimer = 0;
+      this.dirty();
     }
   }
 
@@ -292,6 +303,7 @@ export class DagSimulator {
       }
       this.simPhase = "executing";
       this.phaseTimer = 0;
+      this.dirty();
     }
   }
 
@@ -301,6 +313,7 @@ export class DagSimulator {
     if (this.allNodesCompleted()) {
       this.simPhase = "completed";
       this.phaseTimer = 0;
+      this.dirty();
       return;
     }
 
@@ -338,6 +351,7 @@ export class DagSimulator {
   private executorAdvanceToNextTask(executor: Executor): void {
     if (executor.cursor >= executor.schedule.length) {
       executor.phase = "terminated";
+      this.dirty();
       return;
     }
 
@@ -355,6 +369,7 @@ export class DagSimulator {
 
     if (node.status === "pending") {
       executor.phase = "terminated";
+      this.dirty();
       return;
     }
 
@@ -363,6 +378,7 @@ export class DagSimulator {
     executor.currentTask = taskId;
     executor.phase = "executing";
     executor.phaseTimer = 0;
+    this.dirty();
   }
 
   private executorUpdateExecuting(executor: Executor): void {
@@ -373,6 +389,7 @@ export class DagSimulator {
     if (executor.phaseTimer >= duration) {
       executor.phase = "writing-output";
       executor.phaseTimer = 0;
+      this.dirty();
       if (executor.currentTask) {
         this.eventQueue.push({
           kind: "write-kv",
@@ -395,6 +412,7 @@ export class DagSimulator {
     const node = this.nodeStates.get(taskId)!;
     node.status = "completed";
     node.assignedExecutor = null;
+    this.dirty();
 
     const children = this.graph.adj.get(taskId) ?? [];
     this.satisfyDependencies(executor.id, taskId, children);
@@ -421,6 +439,7 @@ export class DagSimulator {
     toId: string,
   ): void {
     this.activeEdgeSet.add(`${fromId}->${toId}`);
+    this.dirty();
     const toNode = this.nodeStates.get(toId)!;
 
     if (toNode.status === "ready" || toNode.status === "pending") {
@@ -469,6 +488,7 @@ export class DagSimulator {
         this.spawnExecutor(schedule, executor.id);
       }
     }
+    this.dirty();
 
     executor.phase = "invoking";
     executor.phaseTimer = 0;
@@ -484,6 +504,7 @@ export class DagSimulator {
     const nextIdx = executor.cursor;
     if (nextIdx >= executor.schedule.length) {
       executor.phase = "terminated";
+      this.dirty();
       return;
     }
 
@@ -494,6 +515,7 @@ export class DagSimulator {
       executor.cursor++;
       executor.phase = "idle";
       executor.phaseTimer = 0;
+      this.dirty();
       return;
     }
 
@@ -501,8 +523,10 @@ export class DagSimulator {
       node.status = "ready";
       executor.phase = "idle";
       executor.phaseTimer = 0;
+      this.dirty();
     } else {
       executor.phase = "terminated";
+      this.dirty();
     }
   }
 
@@ -510,6 +534,7 @@ export class DagSimulator {
     if (executor.phaseTimer >= INVOKE_CHILD_DURATION) {
       executor.phase = "idle";
       executor.phaseTimer = 0;
+      this.dirty();
     }
   }
 
@@ -554,6 +579,7 @@ export class DagSimulator {
       invokedBy,
     };
     this.executorList.push(executor);
+    this.dirty();
     return executor;
   }
 
@@ -570,6 +596,7 @@ export class DagSimulator {
     if (this.phaseTimer >= RESET_PAUSE) {
       this.simPhase = "resetting";
       this.phaseTimer = 0;
+      this.dirty();
     }
   }
 

@@ -94,6 +94,7 @@ export function createWukongHooks(): SurfaceHooks {
             arch.dagBoard,
             dagSimulator.snapshot.kvStore,
             0,
+            dagSimulator.snapshot.generation,
           );
         }
       }
@@ -158,6 +159,7 @@ export function createWukongHooks(): SurfaceHooks {
             ws.dagBoard.config,
             snapshot.kvStore,
             delta,
+            snapshot.generation,
           );
         }
       } else {

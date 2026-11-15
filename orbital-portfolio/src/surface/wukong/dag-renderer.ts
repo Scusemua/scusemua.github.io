@@ -76,6 +76,7 @@ export interface DagBoard {
   texture: THREE.CanvasTexture;
   config: DagBoardConfig;
   nodePos: Map<string, { px: number; py: number }>;
+  lastGeneration: number;
 }
 
 export function buildDagBoard(
@@ -124,7 +125,7 @@ export function buildDagBoard(
     });
   }
 
-  return { mesh, frameMesh, canvas, ctx, texture, config, nodePos };
+  return { mesh, frameMesh, canvas, ctx, texture, config, nodePos, lastGeneration: 0 };
 }
 
 // ---------------------------------------------------------------------------
@@ -135,6 +136,9 @@ export function renderDagCanvas(
   board: DagBoard,
   snapshot: SimulatorSnapshot,
 ): void {
+  if (snapshot.generation === board.lastGeneration) return;
+  board.lastGeneration = snapshot.generation;
+
   const { ctx, canvas, config, nodePos } = board;
   const w = canvas.width;
   const h = canvas.height;

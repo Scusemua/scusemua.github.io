@@ -13,6 +13,7 @@ export interface KvStoreBoard {
   texture: THREE.CanvasTexture;
   lastKeys: Set<string>;
   flashTimers: Map<string, number>;
+  lastGeneration: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -65,6 +66,7 @@ export function buildKvStoreBoard(
     texture,
     lastKeys: new Set(),
     flashTimers: new Map(),
+    lastGeneration: 0,
   };
 }
 
@@ -77,7 +79,21 @@ export function renderKvStoreBoard(
   dagConfig: DagBoardConfig,
   kvStore: KvStore,
   delta: number,
+  generation: number,
 ): void {
+  // Phase 1: Tick flash timers every frame
+  let hasActiveFlash = false;
+  for (const [id, t] of board.flashTimers) {
+    const remaining = t - delta;
+    if (remaining <= 0) board.flashTimers.delete(id);
+    else { board.flashTimers.set(id, remaining); hasActiveFlash = true; }
+  }
+
+  // Phase 2: Skip check
+  if (generation === board.lastGeneration && !hasActiveFlash) return;
+  board.lastGeneration = generation;
+
+  // Phase 3: Full redraw
   const { ctx, canvas } = board;
   const w = canvas.width;
   const h = canvas.height;
@@ -102,7 +118,7 @@ export function renderKvStoreBoard(
   ctx.lineWidth = 16;
   ctx.stroke();
 
-  // Update flash timers for newly-added keys
+  // Change detection: trigger flashes for newly-added keys
   for (const [key] of kvStore.values) {
     if (!board.lastKeys.has(key)) {
       board.flashTimers.set(key, KV_BOARD_FLASH_DURATION);
@@ -110,12 +126,6 @@ export function renderKvStoreBoard(
   }
   board.lastKeys.clear();
   for (const [key] of kvStore.values) board.lastKeys.add(key);
-
-  for (const [id, t] of board.flashTimers) {
-    const next = t - delta;
-    if (next <= 0) board.flashTimers.delete(id);
-    else board.flashTimers.set(id, next);
-  }
 
   // Column headers
   const rowHeight = 270;

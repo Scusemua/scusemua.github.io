@@ -12,6 +12,7 @@ export interface DepCounterBoard {
   texture: THREE.CanvasTexture;
   lastCounters: Map<string, number>;
   flashTimers: Map<string, number>;
+  lastGeneration: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -64,6 +65,7 @@ export function buildDepCounterBoard(
     texture,
     lastCounters: new Map(),
     flashTimers: new Map(),
+    lastGeneration: 0,
   };
 }
 
@@ -76,6 +78,19 @@ export function renderDepCounterBoard(
   snapshot: SimulatorSnapshot,
   delta: number,
 ): void {
+  // Phase 1: Tick flash timers every frame
+  let hasActiveFlash = false;
+  for (const [id, t] of board.flashTimers) {
+    const remaining = t - delta;
+    if (remaining <= 0) board.flashTimers.delete(id);
+    else { board.flashTimers.set(id, remaining); hasActiveFlash = true; }
+  }
+
+  // Phase 2: Skip check
+  if (snapshot.generation === board.lastGeneration && !hasActiveFlash) return;
+  board.lastGeneration = snapshot.generation;
+
+  // Phase 3: Full redraw
   const { ctx, canvas } = board;
   const w = canvas.width;
   const h = canvas.height;
@@ -119,17 +134,13 @@ export function renderDepCounterBoard(
     }
   }
 
+  // Change detection: trigger new flashes for counters that increased
   for (const node of depNodes) {
     const prev = board.lastCounters.get(node.id) ?? 0;
     if (node.counter > prev) {
       board.flashTimers.set(node.id, DEP_BOARD_FLASH_DURATION);
     }
     board.lastCounters.set(node.id, node.counter);
-  }
-  for (const [id, t] of board.flashTimers) {
-    const next = t - delta;
-    if (next <= 0) board.flashTimers.delete(id);
-    else board.flashTimers.set(id, next);
   }
 
   const rowHeight = 340;
