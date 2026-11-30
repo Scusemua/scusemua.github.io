@@ -513,7 +513,7 @@ function StatCard({value, label, delay}: { value: string; label: string; delay: 
             transition={{duration: 0.6, delay}}
             style={{
                 textAlign: "center",
-                padding: "2rem 1.5rem",
+                padding: "2rem 1rem",
             }}
         >
             <div style={{
@@ -522,8 +522,9 @@ function StatCard({value, label, delay}: { value: string; label: string; delay: 
                 background: GRADIENT,
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
-                lineHeight: 1,
+                lineHeight: 1.1,
                 marginBottom: "0.75rem",
+                whiteSpace: "nowrap",
             }}>
                 {value}
             </div>
@@ -602,8 +603,8 @@ function ResultsSection() {
                     viewport={{once: true, amount: 0.4}}
                     style={{
                         display: "grid",
-                        gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-                        gap: "1rem",
+                        gridTemplateColumns: "repeat(2, 1fr)",
+                        gap: "2rem 1rem",
                         maxWidth: "900px",
                         margin: "0 auto",
                     }}
