@@ -1,5 +1,5 @@
 import styles from "@src/styles/components/Projects.module.scss";
-import React, {ReactElement, ReactNode, Suspense} from "react";
+import React, {ReactElement, Suspense} from "react";
 import Link from "next/link";
 import {styled} from '@mui/material/styles';
 
@@ -8,7 +8,6 @@ import {
     AccordionActions,
     AccordionDetails,
     AccordionSummary,
-    Badge,
     Button,
     Card,
     CardActionArea,
@@ -132,10 +131,6 @@ export const projectStyleTokens: Record<ProjectCardStyle, ProjectStyleTokens> = 
     },
 };
 
-// To match the red/blue and sort of the original
-// const badgeColors: string[] = ["#E22753", "#3f5efb"]
-const badgeColors: string[] = ["#A4243B", "#1c40c4"]
-
 function isString(value: any): boolean {
     return typeof value === "string" || value instanceof String;
 }
@@ -158,10 +153,11 @@ interface DescriptionProps {
 
 const CustomCardActions = styled(CardActions)(({theme}) => ({
     flexWrap: 'wrap',
-    gap: theme.spacing(1),
-    rowGap: theme.spacing(1.5),
+    gap: theme.spacing(0.75),
+    rowGap: theme.spacing(0.75),
     alignItems: 'center',
-    padding: theme.spacing(1, 2),
+    justifyContent: 'center',
+    padding: theme.spacing(1, 1.5),
 }));
 
 const ProjectDescription: React.FunctionComponent<DescriptionProps> = (props: DescriptionProps) => {
@@ -199,54 +195,23 @@ const ProjectDescription: React.FunctionComponent<DescriptionProps> = (props: De
 interface SlideOrPaperIconProps {
     is_xs?: boolean;
     idx: number;
-    badgeContent: ReactNode;
     href: string;
     variant: "Paper" | "Slides";
-    iconVariant: "Badge" | "Chip";
     venue: string;
     iconColor?: string;
 }
 
 const SlideOrPaperIcon: React.FunctionComponent<SlideOrPaperIconProps> = (props: SlideOrPaperIconProps) => {
-    const getTooltipTitle = () => {
-        if (props.variant === "Paper") {
-            return `View Paper on arXiv`;
-        }
-
-        return `View Presentation Slides`;
-    }
-
-    const translate_x: string = props.is_xs ? "30%" : "33%";
-
+    const tooltipTitle = props.variant === "Paper" ? "View Paper on arXiv" : "View Presentation Slides";
     const color = props.iconColor || theme.palette.darkProjectActionIconColor.main;
 
-    if (props.iconVariant === "Chip") {
-        return (<Tooltip title={getTooltipTitle()} arrow key={`paper-icon-${props.idx}`}>
-            <Chip variant={"outlined"} label={props.venue} component="a" href={props.href} clickable
-                  style={{color}}
-                  icon={props.variant === "Paper" ?
-                      <ArticleIcon style={{color}}/> :
-                      <WebStories style={{color}}/>}/>
-        </Tooltip>);
-    }
-
-    return (<Tooltip title={getTooltipTitle()} arrow key={`paper-icon-${props.idx}`}>
-        <IconButton size={getIconSize(props.is_xs || false)}
-                    component={Link}
-                    href={props.href}>
-            <Badge sx={{
-                "& .MuiBadge-badge": {
-                    color: "#fff",
-                    backgroundColor: badgeColors[props.idx],
-                    transform: `translate(${translate_x}, 95%)`, // original is (50%, -50%)
-                }
-            }} badgeContent={props.badgeContent} anchorOrigin={{
-                vertical: 'bottom', horizontal: 'right',
-            }}>
-                {props.variant === "Paper" && <ArticleIcon style={{color}}/>}
-                {props.variant === "Slides" && <WebStories style={{color}}/>}
-            </Badge>
-        </IconButton>
+    return (<Tooltip title={tooltipTitle} arrow key={`paper-icon-${props.idx}`}>
+        <Chip variant={"outlined"} label={props.venue} component="a" href={props.href} clickable
+              size={props.is_xs ? "small" : "medium"}
+              style={{color}}
+              icon={props.variant === "Paper" ?
+                  <ArticleIcon style={{color}}/> :
+                  <WebStories style={{color}}/>}/>
     </Tooltip>);
 }
 
@@ -312,78 +277,39 @@ const SlideAndPaperLinksMenu: React.FunctionComponent<SlideAndPaperLinksProps> =
 interface PaperPresentationIconProps {
     project: Project;
     is_xs: boolean;
-    use_badges: boolean;
-    badge_xs_font: string | number;
     iconColor?: string;
 }
 
 const PaperPresentationIcon: React.FunctionComponent<PaperPresentationIconProps> = (props: PaperPresentationIconProps) => {
-    const presentationBadgeContent = (
-        <Typography variant={"body2"}
-                    style={{
-                        fontSize: props.is_xs ? `${props.badge_xs_font}rem` : "",
-                    }}
-        >
-            {props.project.presentation_venue}
-        </Typography>
-    );
-
     const color = props.iconColor || theme.palette.darkProjectActionIconColor.main;
-
-    if (props.use_badges) {
-        return (<IconButton size={getIconSize(props.is_xs)}
-                            component={Link}
-                            aria-label={"Paper Presentation Button"}
-                            href={props.project.presentation_url || ""}>
-            <Badge
-                badgeContent={presentationBadgeContent}
-                anchorOrigin={{
-                    vertical: 'bottom', horizontal: 'right',
-                }}
-                sx={{
-                    "& .MuiBadge-badge": {
-                        color: "#fff",
-                        backgroundColor: badgeColors[1],
-                        transform: `translate(30%, 95%)`, // original is (50%, -50%)
-                    }
-                }}>
-                <YouTubeIcon style={{color}}/>
-            </Badge>
-        </IconButton>);
-    }
 
     return (<Chip variant={"outlined"} icon={<YouTubeIcon style={{color}}/>}
                   label={props.project.presentation_venue} component="a"
+                  size={props.is_xs ? "small" : "medium"}
                   style={{color}}
                   href={props.project.presentation_url} clickable/>);
 }
 
 const SlideAndPaperLinks: React.FunctionComponent<SlideAndPaperLinksProps> = (props: SlideAndPaperLinksProps) => {
-    const badge_xs_font: number = 0.55;
-
-    const computeShouldUseBadges = React.useCallback((): boolean => {
-        if (props.is_xs) {
-            return true;
-        }
-
-        const num_papers_and_slides: number = props.project.arxiv_links.length + (props.project.presentation_slides?.length || 0);
-
-        return (num_papers_and_slides >= 4 || (num_papers_and_slides >= 3 && props.project.presentation_url !== undefined && props.project.presentation_url !== ""));
-    }, [props.is_xs, props.project.arxiv_links.length, props.project.presentation_slides?.length, props.project.presentation_url]);
-
-    const shouldUseBadges = computeShouldUseBadges();
+    const chipCount = props.project.arxiv_links.length
+        + (props.project.presentation_slides?.length || 0)
+        + (props.project.presentation_url ? 1 : 0);
 
     return <Stack
         className={styles.paper_and_slide_links}
         direction="row"
-        spacing={shouldUseBadges ? 3 : 0.75}
+        spacing={0.75}
         justifyContent={"center"}
         alignItems={"center"}
         useFlexGap
-        sx={{
-            marginLeft: props.is_xs ? "0rem" : "0.5rem",
+        sx={props.is_xs && chipCount > 2 ? {
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: '4px',
+            '& .MuiChip-root': { width: '100%', justifyContent: 'flex-start' },
+        } : {
             flexWrap: "wrap",
-            rowGap: shouldUseBadges ? "2rem" : "0.5rem",
+            rowGap: "0.5rem",
         }}
     >
         {props.project.presentation_url && props.project.presentation_url !== "" &&
@@ -391,8 +317,6 @@ const SlideAndPaperLinks: React.FunctionComponent<SlideAndPaperLinksProps> = (pr
                      title={`Paper Presentation (${props.project.presentation_venue})`} arrow>
                 <PaperPresentationIcon is_xs={props.is_xs}
                                        project={props.project}
-                                       badge_xs_font={badge_xs_font}
-                                       use_badges={shouldUseBadges}
                                        iconColor={props.iconColor}/>
             </Tooltip>}
         {props.project.arxiv_links.map((arxiv_url: string, idx: number) => {
@@ -403,30 +327,16 @@ const SlideAndPaperLinks: React.FunctionComponent<SlideAndPaperLinksProps> = (pr
                 venue = (props.project.venue as string[])[idx];
             }
 
-            const badgeContent: ReactNode = (<Typography variant={"body2"}
-                                                         style={{
-                                                             fontSize: props.is_xs ? `${badge_xs_font}rem` : "",
-                                                         }}>
-                {venue}
-            </Typography>);
-
             return (<SlideOrPaperIcon key={`paper-icon-${idx}-${props.project.name}`} idx={idx} is_xs={props.is_xs}
-                                      href={arxiv_url} badgeContent={badgeContent}
-                                      variant={"Paper"} iconVariant={shouldUseBadges ? "Badge" : "Chip"}
+                                      href={arxiv_url}
+                                      variant={"Paper"}
                                       venue={venue}
                                       iconColor={props.iconColor}/>);
         })}
         {props.project.presentation_slides?.map((slides: PresentationSlides, idx: number) => {
-            const badgeContent: ReactNode = (<Typography variant={"body2"}
-                                                         style={{
-                                                             fontSize: props.is_xs ? `${badge_xs_font}rem` : ""
-                                                         }}>
-                {slides.venue as string}
-            </Typography>);
-
             return (<SlideOrPaperIcon key={`slides-icon-${idx}-${props.project.name}`} idx={idx} is_xs={props.is_xs}
-                                      href={slides.path} badgeContent={badgeContent}
-                                      variant={"Slides"} iconVariant={shouldUseBadges ? "Badge" : "Chip"}
+                                      href={slides.path}
+                                      variant={"Slides"}
                                       venue={slides.venue}
                                       iconColor={props.iconColor}/>);
         })}
