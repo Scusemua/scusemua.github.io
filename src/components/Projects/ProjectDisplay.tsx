@@ -606,12 +606,48 @@ const ProjectDisplay: React.FunctionComponent<ProjectProps> = (props: ProjectPro
                                             onClickCard={onClickCard} expanded={props.expanded}
                                             textColor={t.descriptionColor}/>
                         <Stack direction={"column"}
-                               spacing={1}
+                               spacing={2}
                                justifyContent={"center"}
                                alignItems={"center"}
                                alignContent={"center"}>
                             {props.project.architectureDiagram && architectureDiagram}
                             {props.project.questionsAndAnswers && questionsAndAnswers}
+                            {props.expanded && props.project.project_website_url !== "" &&
+                                <Button
+                                    variant="outlined"
+                                    component={Link}
+                                    href={props.project.project_website_url}
+                                    endIcon={<OpenInNew/>}
+                                    onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                                    sx={{
+                                        border: 'none',
+                                        position: 'relative',
+                                        color: t.expandButtonColor,
+                                        textTransform: 'none',
+                                        fontWeight: 500,
+                                        px: 3,
+                                        py: 0.75,
+                                        borderRadius: '8px',
+                                        background: 'transparent',
+                                        '&::before': {
+                                            content: '""',
+                                            position: 'absolute',
+                                            inset: 0,
+                                            borderRadius: 'inherit',
+                                            padding: '1.5px',
+                                            background: 'linear-gradient(135deg, #e8508a, #d4a24e, #e8508a)',
+                                            WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                                            WebkitMaskComposite: 'xor',
+                                            maskComposite: 'exclude',
+                                        },
+                                        '&:hover': {
+                                            background: 'rgba(228, 120, 120, 0.08)',
+                                            border: 'none',
+                                        },
+                                    }}
+                                >
+                                    Read More
+                                </Button>}
                             {keywords}
                         </Stack>
                     </CardContent>
