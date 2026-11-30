@@ -19,15 +19,17 @@ import Wave from "@src/components/Effects/Wave";
 interface ProjectsDisplayProps {
     projects: Project[];
     variant: 'grid' | 'carousel';
-    dark_card_actions?: boolean;
+    projectCardStyle?: 'white' | 'dark-glass';
 }
 
 const ProjectsDisplay: React.FunctionComponent<ProjectsDisplayProps> = (props: ProjectsDisplayProps) => {
     if (props.variant === 'carousel') {
-        return <CarouselProjectsDisplay projects={props.projects} dark_card_actions={props.dark_card_actions}/>
+        return <CarouselProjectsDisplay projects={props.projects}
+                                         projectCardStyle={props.projectCardStyle}/>
     }
 
-    return <GridProjectsDisplay projects={props.projects} dark_card_actions={props.dark_card_actions}/>
+    return <GridProjectsDisplay projects={props.projects}
+                                 projectCardStyle={props.projectCardStyle}/>
 }
 
 // const Projects: React.FunctionComponent = () => {
@@ -36,7 +38,7 @@ const Projects = forwardRef<HTMLDivElement>((_props, ref) => {
     const mq_sm = useMediaQuery(theme.breakpoints.only('sm'));
     const mq_md_or_less = useMediaQuery(theme.breakpoints.down('lg'));
 
-    const {darkCardActionArea} = useSettings();
+    const {projectCardStyle} = useSettings();
 
     return (
         <Stack
@@ -57,7 +59,7 @@ const Projects = forwardRef<HTMLDivElement>((_props, ref) => {
             </Typography>
 
             <ProjectsDisplay projects={PreviousProjects} variant={'carousel'}
-                             dark_card_actions={darkCardActionArea}/>
+                             projectCardStyle={projectCardStyle}/>
 
             <Typography variant={(mq_xs || mq_sm) ? "h3" : "h2"}
                         className={styles.project_section_subheader_text}>
@@ -66,7 +68,7 @@ const Projects = forwardRef<HTMLDivElement>((_props, ref) => {
 
             {/* These are displayed as a static grid for Large and XL screens and a carousel for <= Medium screens. */}
             <ProjectsDisplay projects={CurrentProjects} variant={mq_md_or_less ? "carousel" : 'grid'}
-                             dark_card_actions={darkCardActionArea}/>
+                             projectCardStyle={projectCardStyle}/>
         </Stack>
     )
 });

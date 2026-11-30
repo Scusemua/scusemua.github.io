@@ -5,10 +5,10 @@ import {
     Slider,
     Typography,
     Button,
-    IconButton, Stack, Checkbox, FormControlLabel,
+    IconButton, Stack, ToggleButton, ToggleButtonGroup,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import {DefaultRotationMultiplier, MaxRotationMultiplier, useSettings} from "@src/components/Context/SettingsContext";
+import {DefaultRotationMultiplier, MaxRotationMultiplier, ProjectCardStyle, useSettings} from "@src/components/Context/SettingsContext";
 
 // Modal styles
 const modalStyle = {
@@ -32,25 +32,24 @@ interface SettingsModalProps {
 }
 
 const SettingsModal: React.FC<SettingsModalProps> = ({open, onClose}) => {
-    const {rotationMultiplier, setRotationMultiplier, darkCardActionArea, setDarkCardActionArea} = useSettings();
+    const {rotationMultiplier, setRotationMultiplier, projectCardStyle, setProjectCardStyle} = useSettings();
 
     const handleSliderChange = (_: Event, value: number | number[]) => {
         setRotationMultiplier(value as number);
     };
 
-    const handleDarkCardActionAreaToggle = (event: React.ChangeEvent<HTMLInputElement>) => {
-        setDarkCardActionArea(event.target.checked);
+    const handleCardStyleChange = (_event: React.MouseEvent<HTMLElement>, newStyle: ProjectCardStyle | null) => {
+        if (newStyle !== null) {
+            setProjectCardStyle(newStyle);
+        }
     };
-
-    const darkCardActionAreaCheckbox = (<Checkbox checked={darkCardActionArea} onChange={handleDarkCardActionAreaToggle}
-                                                  inputProps={{'aria-label': 'Toggle dark project actions UI'}} size={"medium"}/>);
 
     return (
         <Modal open={open} onClose={onClose} aria-labelledby="modal-settings-title">
             <Box sx={modalStyle}>
                 <Box display="flex" justifyContent="space-between" alignItems="center">
                     <Typography id="modal-settings-title" variant="h6" component="h2">
-                        Adjust Card Rotation Multiplier
+                        Settings
                     </Typography>
                     <IconButton onClick={onClose}>
                         <CloseIcon/>
@@ -82,11 +81,20 @@ const SettingsModal: React.FC<SettingsModalProps> = ({open, onClose}) => {
                         valueLabelDisplay="auto"
                     />
                 </Box>
-                <Box mt={3} sx={{
-                    paddingBottom: "25px",
-                    textAlign: "center",
-                }}>
-                    <FormControlLabel control={darkCardActionAreaCheckbox} label={"Dark Project Actions UI"}/>
+                <Box mt={2} sx={{textAlign: "center"}}>
+                    <Typography gutterBottom>
+                        Research Card Style
+                    </Typography>
+                    <ToggleButtonGroup
+                        value={projectCardStyle}
+                        exclusive
+                        onChange={handleCardStyleChange}
+                        size="small"
+                        sx={{mt: 1}}
+                    >
+                        <ToggleButton value="white">White</ToggleButton>
+                        <ToggleButton value="dark-glass">Dark Glass</ToggleButton>
+                    </ToggleButtonGroup>
                 </Box>
 
                 <Box mt={3} display="flex" justifyContent="flex-end">

@@ -1,12 +1,13 @@
 import React, { createContext, useContext, useState, useMemo, ReactNode } from "react";
 
 export type CardStyle = 'dark-glass' | 'white';
+export type ProjectCardStyle = 'white' | 'dark-glass';
 
 interface SettingsContextType {
     rotationMultiplier: number;
     setRotationMultiplier: (value: number) => void;
-    darkCardActionArea: boolean;
-    setDarkCardActionArea: (value: boolean) => void;
+    projectCardStyle: ProjectCardStyle;
+    setProjectCardStyle: (value: ProjectCardStyle) => void;
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(
@@ -15,18 +16,18 @@ const SettingsContext = createContext<SettingsContextType | undefined>(
 
 export const DefaultRotationMultiplier: number = 5;
 export const MaxRotationMultiplier: number = 100.0;
-export const DefaultUseDarkCardActionArea: boolean = false;
+export const DefaultProjectCardStyle: ProjectCardStyle = 'white';
 
 export const SettingsProvider = ({ children }: { children: ReactNode }) => {
     const [rotationMultiplier, setRotationMultiplier] = useState<number>(DefaultRotationMultiplier);
-    const [darkCardActionArea, setDarkCardActionArea] = useState<boolean>(DefaultUseDarkCardActionArea);
+    const [projectCardStyle, setProjectCardStyle] = useState<ProjectCardStyle>(DefaultProjectCardStyle);
 
     const value = useMemo(() => ({
         rotationMultiplier,
         setRotationMultiplier,
-        darkCardActionArea,
-        setDarkCardActionArea,
-    }), [rotationMultiplier, darkCardActionArea, setRotationMultiplier, setDarkCardActionArea]);
+        projectCardStyle,
+        setProjectCardStyle,
+    }), [rotationMultiplier, projectCardStyle, setRotationMultiplier, setProjectCardStyle]);
 
     return (
         <SettingsContext.Provider value={value}>

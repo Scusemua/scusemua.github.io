@@ -3,7 +3,7 @@ import {Grid2, useMediaQuery} from "@mui/material";
 import theme from "@src/app/theme";
 import React from "react";
 import styles from "@styles/components/Projects.module.scss";
-import ProjectCard from "@src/components/Projects/ProjectDisplay";
+import ProjectCard, {ProjectCardStyle} from "@src/components/Projects/ProjectDisplay";
 import {motion} from "framer-motion";
 
 const cardContainerVariant = {
@@ -35,7 +35,7 @@ const cardVariant = {
     }
 }
 
-const GridProjectsDisplay = ({projects, dark_card_actions}: { projects: Project[], dark_card_actions?: boolean}) => {
+const GridProjectsDisplay = ({projects, projectCardStyle}: { projects: Project[], projectCardStyle?: ProjectCardStyle}) => {
     const mq_xs = useMediaQuery(theme.breakpoints.only('xs'));
     const mq_sm = useMediaQuery(theme.breakpoints.only('sm'));
     const mq_md = useMediaQuery(theme.breakpoints.only('md'));
@@ -76,6 +76,7 @@ const GridProjectsDisplay = ({projects, dark_card_actions}: { projects: Project[
                     project={project}
                     is_xs={mq_xs}
                     is_xl={mq_xl}
+                    projectCardStyle={projectCardStyle}
                 />
             ))}
         </Grid2>)
@@ -118,7 +119,7 @@ const GridProjectsDisplay = ({projects, dark_card_actions}: { projects: Project[
                                 project={project}
                                 is_xs={mq_xs}
                                 is_xl={mq_xl}
-                                dark_card_actions={dark_card_actions}
+                                projectCardStyle={projectCardStyle}
                             />
                         </Grid2>
                     );

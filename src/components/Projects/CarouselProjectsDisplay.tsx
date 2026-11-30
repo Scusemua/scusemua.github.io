@@ -5,7 +5,7 @@ import React from "react";
 import EmblaCarousel from "@src/components/Carousel/EmblaCarousel";
 import styles from "@styles/components/Projects.module.scss";
 import {motion} from "framer-motion";
-import ProjectCard from "@src/components/Projects/ProjectDisplay";
+import ProjectCard, {ProjectCardStyle} from "@src/components/Projects/ProjectDisplay";
 
 const cardVariant = {
     hidden: {
@@ -21,7 +21,7 @@ const cardVariant = {
     }
 }
 
-const CarouselProjectsDisplay = ({projects, dark_card_actions}: { projects: Project[], dark_card_actions?: boolean}) => {
+const CarouselProjectsDisplay = ({projects, projectCardStyle}: { projects: Project[], projectCardStyle?: ProjectCardStyle}) => {
     const mq_xs = useMediaQuery(theme.breakpoints.only('xs'));
     const mq_md_or_less = useMediaQuery(theme.breakpoints.down('lg'));
     const mq_xl = useMediaQuery(theme.breakpoints.only('xl'));
@@ -79,7 +79,7 @@ const CarouselProjectsDisplay = ({projects, dark_card_actions}: { projects: Proj
                                                 is_xl={mq_xl}
                                                 toggleExpansion={toggleProjectExpanded}
                                                 expanded={expandedProjects.get(project.name) || false}
-                                                dark_card_actions={dark_card_actions}
+                                                projectCardStyle={projectCardStyle}
                                    />
                                </motion.div>
                            );

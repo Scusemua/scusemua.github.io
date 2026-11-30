@@ -45,6 +45,93 @@ import {useSettings} from "@src/components/Context/SettingsContext";
 
 import YouTubeIcon from "@mui/icons-material/YouTube";
 
+export type ProjectCardStyle = 'white' | 'dark-glass';
+
+interface StatusChipTokens {
+    bg: string;
+    color: string;
+    borderColor: string;
+    iconColor: string;
+}
+
+interface ProjectStyleTokens {
+    cardBg: string;
+    cardBgImage: string;
+    actionBarBg: string;
+    actionBarBorder: string;
+    iconColor: string;
+    chipColor: string;
+    chipBorderColor: string;
+    titleColor: string;
+    descriptionColor: string;
+    statusChipVariant: 'filled' | 'outlined';
+    statusOngoing: StatusChipTokens;
+    statusInactive: StatusChipTokens;
+    expandButtonColor: string;
+    faqTitleColor: string;
+    mediaBg: string;
+    scssClass: string;
+}
+
+export const projectStyleTokens: Record<ProjectCardStyle, ProjectStyleTokens> = {
+    'white': {
+        cardBg: '#ffffff',
+        cardBgImage: 'unset',
+        actionBarBg: '#ffffff',
+        actionBarBorder: '1px solid rgba(0,0,0,0.06)',
+        iconColor: '#565656',
+        chipColor: '#565656',
+        chipBorderColor: 'rgba(0,0,0,0.23)',
+        titleColor: 'text.primary',
+        descriptionColor: 'text.primary',
+        statusChipVariant: 'filled',
+        statusOngoing: {
+            bg: '#e3f2fd',
+            color: '#0d47a1',
+            borderColor: 'transparent',
+            iconColor: '#1976d2',
+        },
+        statusInactive: {
+            bg: '#f5f5f5',
+            color: '#616161',
+            borderColor: 'transparent',
+            iconColor: '#757575',
+        },
+        expandButtonColor: '#565656',
+        faqTitleColor: 'text.primary',
+        mediaBg: '#1C192E',
+        scssClass: 'white',
+    },
+    'dark-glass': {
+        cardBg: 'transparent',
+        cardBgImage: 'none',
+        actionBarBg: 'rgba(12, 8, 32, 0.4)',
+        actionBarBorder: '1px solid rgba(255,255,255,0.06)',
+        iconColor: 'rgba(255,255,255,0.85)',
+        chipColor: 'rgba(255,255,255,0.8)',
+        chipBorderColor: 'rgba(255,255,255,0.2)',
+        titleColor: '#EFF6EE',
+        descriptionColor: 'rgba(255,255,255,0.85)',
+        statusChipVariant: 'outlined',
+        statusOngoing: {
+            bg: 'rgba(33, 150, 243, 0.15)',
+            color: '#90caf9',
+            borderColor: 'rgba(144, 202, 249, 0.4)',
+            iconColor: '#90caf9',
+        },
+        statusInactive: {
+            bg: 'rgba(255, 255, 255, 0.08)',
+            color: 'rgba(255, 255, 255, 0.7)',
+            borderColor: 'rgba(255, 255, 255, 0.2)',
+            iconColor: 'rgba(255, 255, 255, 0.5)',
+        },
+        expandButtonColor: 'rgba(255,255,255,0.8)',
+        faqTitleColor: '#EFF6EE',
+        mediaBg: 'rgba(28, 25, 46, 0.6)',
+        scssClass: 'dark_glass',
+    },
+};
+
 // To match the red/blue and sort of the original
 // const badgeColors: string[] = ["#E22753", "#3f5efb"]
 const badgeColors: string[] = ["#A4243B", "#1c40c4"]
@@ -66,6 +153,7 @@ interface DescriptionProps {
     is_xs: boolean;
     expanded: boolean;
     onClickCard: () => void;
+    textColor?: string;
 }
 
 const CustomCardActions = styled(CardActions)(({theme}) => ({
@@ -95,6 +183,7 @@ const ProjectDescription: React.FunctionComponent<DescriptionProps> = (props: De
             paddingRight: "0.75rem",
             fontSize: props.is_xs ? "0.9rem" : "",
             marginBottom: props.project.architectureDiagram ? "0.75rem" : "0",
+            color: props.textColor,
         }}
     >
         {descriptions.map((line: string, idx: number) => {
@@ -115,7 +204,7 @@ interface SlideOrPaperIconProps {
     variant: "Paper" | "Slides";
     iconVariant: "Badge" | "Chip";
     venue: string;
-    dark_card_actions?: boolean;
+    iconColor?: string;
 }
 
 const SlideOrPaperIcon: React.FunctionComponent<SlideOrPaperIconProps> = (props: SlideOrPaperIconProps) => {
@@ -129,15 +218,15 @@ const SlideOrPaperIcon: React.FunctionComponent<SlideOrPaperIconProps> = (props:
 
     const translate_x: string = props.is_xs ? "30%" : "33%";
 
+    const color = props.iconColor || theme.palette.darkProjectActionIconColor.main;
+
     if (props.iconVariant === "Chip") {
         return (<Tooltip title={getTooltipTitle()} arrow key={`paper-icon-${props.idx}`}>
             <Chip variant={"outlined"} label={props.venue} component="a" href={props.href} clickable
-                  style={{color: props.dark_card_actions ? "#ffffff" : theme.palette.darkProjectActionIconColor.main}}
+                  style={{color}}
                   icon={props.variant === "Paper" ?
-                      <ArticleIcon
-                          style={{color: props.dark_card_actions ? "#ffffff" : theme.palette.darkProjectActionIconColor.main}}/> :
-                      <WebStories
-                          style={{color: props.dark_card_actions ? "#ffffff" : theme.palette.darkProjectActionIconColor.main}}/>}/>
+                      <ArticleIcon style={{color}}/> :
+                      <WebStories style={{color}}/>}/>
         </Tooltip>);
     }
 
@@ -154,12 +243,8 @@ const SlideOrPaperIcon: React.FunctionComponent<SlideOrPaperIconProps> = (props:
             }} badgeContent={props.badgeContent} anchorOrigin={{
                 vertical: 'bottom', horizontal: 'right',
             }}>
-                {props.variant === "Paper" &&
-                    <ArticleIcon
-                        style={{color: props.dark_card_actions ? "#ffffff" : theme.palette.darkProjectActionIconColor.main}}/>}
-                {props.variant === "Slides" &&
-                    <WebStories
-                        style={{color: props.dark_card_actions ? "#ffffff" : theme.palette.darkProjectActionIconColor.main}}/>}
+                {props.variant === "Paper" && <ArticleIcon style={{color}}/>}
+                {props.variant === "Slides" && <WebStories style={{color}}/>}
             </Badge>
         </IconButton>
     </Tooltip>);
@@ -168,7 +253,7 @@ const SlideOrPaperIcon: React.FunctionComponent<SlideOrPaperIconProps> = (props:
 interface SlideAndPaperLinksProps {
     project: Project;
     is_xs: boolean;
-    dark_card_actions?: boolean;
+    iconColor?: string;
 }
 
 const SlideAndPaperLinksMenu: React.FunctionComponent<SlideAndPaperLinksProps> = (props: SlideAndPaperLinksProps) => {
@@ -229,7 +314,7 @@ interface PaperPresentationIconProps {
     is_xs: boolean;
     use_badges: boolean;
     badge_xs_font: string | number;
-    dark_card_actions?: boolean;
+    iconColor?: string;
 }
 
 const PaperPresentationIcon: React.FunctionComponent<PaperPresentationIconProps> = (props: PaperPresentationIconProps) => {
@@ -242,6 +327,8 @@ const PaperPresentationIcon: React.FunctionComponent<PaperPresentationIconProps>
             {props.project.presentation_venue}
         </Typography>
     );
+
+    const color = props.iconColor || theme.palette.darkProjectActionIconColor.main;
 
     if (props.use_badges) {
         return (<IconButton size={getIconSize(props.is_xs)}
@@ -260,16 +347,14 @@ const PaperPresentationIcon: React.FunctionComponent<PaperPresentationIconProps>
                         transform: `translate(30%, 95%)`, // original is (50%, -50%)
                     }
                 }}>
-                <YouTubeIcon
-                    style={{color: props.dark_card_actions ? "#ffffff" : theme.palette.darkProjectActionIconColor.main}}/>
+                <YouTubeIcon style={{color}}/>
             </Badge>
         </IconButton>);
     }
 
-    return (<Chip variant={"outlined"} icon={<YouTubeIcon
-        style={{color: props.dark_card_actions ? "#ffffff" : theme.palette.darkProjectActionIconColor.main}}/>}
+    return (<Chip variant={"outlined"} icon={<YouTubeIcon style={{color}}/>}
                   label={props.project.presentation_venue} component="a"
-                  style={{color: props.dark_card_actions ? "#ffffff" : theme.palette.darkProjectActionIconColor.main}}
+                  style={{color}}
                   href={props.project.presentation_url} clickable/>);
 }
 
@@ -308,7 +393,7 @@ const SlideAndPaperLinks: React.FunctionComponent<SlideAndPaperLinksProps> = (pr
                                        project={props.project}
                                        badge_xs_font={badge_xs_font}
                                        use_badges={shouldUseBadges}
-                                       dark_card_actions={props.dark_card_actions}/>
+                                       iconColor={props.iconColor}/>
             </Tooltip>}
         {props.project.arxiv_links.map((arxiv_url: string, idx: number) => {
             let venue: string;
@@ -328,7 +413,8 @@ const SlideAndPaperLinks: React.FunctionComponent<SlideAndPaperLinksProps> = (pr
             return (<SlideOrPaperIcon key={`paper-icon-${idx}-${props.project.name}`} idx={idx} is_xs={props.is_xs}
                                       href={arxiv_url} badgeContent={badgeContent}
                                       variant={"Paper"} iconVariant={shouldUseBadges ? "Badge" : "Chip"}
-                                      venue={venue} dark_card_actions={props.dark_card_actions}/>);
+                                      venue={venue}
+                                      iconColor={props.iconColor}/>);
         })}
         {props.project.presentation_slides?.map((slides: PresentationSlides, idx: number) => {
             const badgeContent: ReactNode = (<Typography variant={"body2"}
@@ -341,7 +427,8 @@ const SlideAndPaperLinks: React.FunctionComponent<SlideAndPaperLinksProps> = (pr
             return (<SlideOrPaperIcon key={`slides-icon-${idx}-${props.project.name}`} idx={idx} is_xs={props.is_xs}
                                       href={slides.path} badgeContent={badgeContent}
                                       variant={"Slides"} iconVariant={shouldUseBadges ? "Badge" : "Chip"}
-                                      venue={slides.venue} dark_card_actions={props.dark_card_actions}/>);
+                                      venue={slides.venue}
+                                      iconColor={props.iconColor}/>);
         })}
     </Stack>
 }
@@ -352,7 +439,7 @@ interface ProjectProps {
     toggleExpansion: (name: string, expanded: boolean) => void;
     is_xs: boolean;
     is_xl: boolean;
-    dark_card_actions?: boolean;
+    projectCardStyle?: ProjectCardStyle;
 }
 
 const ProjectDisplay: React.FunctionComponent<ProjectProps> = (props: ProjectProps) => {
@@ -360,24 +447,19 @@ const ProjectDisplay: React.FunctionComponent<ProjectProps> = (props: ProjectPro
     const mq_lg = useMediaQuery(theme.breakpoints.only('lg'));
 
     const {rotationMultiplier} = useSettings();
+    const t = projectStyleTokens[props.projectCardStyle || 'white'];
 
     React.useEffect(() => {
         highlightAll();
     }, []);
 
+    const statusTokens = props.project.status === 'ongoing' ? t.statusOngoing : t.statusInactive;
+
     const getStatusIcon = (): ReactElement => {
         if (props.project.status === 'ongoing') {
-            return <TerminalIcon/>
+            return <TerminalIcon sx={{color: `${statusTokens.iconColor} !important`}}/>
         } else {
-            return <BedtimeIcon/>
-        }
-    }
-
-    const getStatusColor = (): "info" | "default" => {
-        if (props.project.status === 'ongoing') {
-            return "info"
-        } else {
-            return "default"
+            return <BedtimeIcon sx={{color: `${statusTokens.iconColor} !important`}}/>
         }
     }
 
@@ -385,11 +467,13 @@ const ProjectDisplay: React.FunctionComponent<ProjectProps> = (props: ProjectPro
         <div className={styles.project_keywords} onClick={() => onClickCard()}>
             {props.project.keywords.map((keyword: string) => (
                 <Chip key={`project-${props.project.name}-keyword-${keyword}`} className={styles.project_keyword}
-                      label={keyword} size={'small'}/>
+                      label={keyword} size={'small'}
+                      sx={{color: t.chipColor, borderColor: t.chipBorderColor}}/>
             ))}
             {props.project.builtWith?.map((keyword: string) => (
                 <Chip key={`project-${props.project.name}-keyword-${keyword}`} className={styles.project_keyword}
-                      label={keyword} size={'small'} variant={'outlined'}/>
+                      label={keyword} size={'small'} variant={'outlined'}
+                      sx={{color: t.chipColor, borderColor: t.chipBorderColor}}/>
             ))}
         </div>
     );
@@ -402,9 +486,16 @@ const ProjectDisplay: React.FunctionComponent<ProjectProps> = (props: ProjectPro
                        className={styles.project_section_card_header}
                        spacing={1}
                 >
-                    <Typography gutterBottom sx={{typography: {xs: 'h5', sm: 'h5', md: "h4", lg: "h4", xl: "h4"}}}
+                    <Typography gutterBottom sx={{typography: {xs: 'h5', sm: 'h5', md: "h4", lg: "h4", xl: "h4"}, color: t.titleColor}}
                                 component="div">{props.project.name}</Typography>
-                    <Chip label={props.project.status} icon={getStatusIcon()} color={getStatusColor()}/>
+                    <Chip label={props.project.status} icon={getStatusIcon()}
+                          variant={t.statusChipVariant}
+                          sx={{
+                              bgcolor: statusTokens.bg,
+                              color: statusTokens.color,
+                              borderColor: statusTokens.borderColor,
+                              '& .MuiChip-icon': { color: statusTokens.iconColor },
+                          }}/>
                 </Stack>}
         />
     );
@@ -459,19 +550,15 @@ const ProjectDisplay: React.FunctionComponent<ProjectProps> = (props: ProjectPro
         <CustomCardActions
             disableSpacing={true}
             sx={{
-                background: props.dark_card_actions ? "#1c192f" : "#ffffff",
-                borderTop: props.dark_card_actions ? '1px solid rgba(255,255,255,0.06)' : '1px solid rgba(0,0,0,0.06)',
+                background: t.actionBarBg,
+                borderTop: t.actionBarBorder,
             }}
         >
             {props.project.repo_url !== "" && <Tooltip title={"GitHub"} arrow>
-                {/*<Chip variant={"outlined"} icon={<GitHubIcon/>}*/}
-                {/*       label={"Code"} component="a"*/}
-                {/*       href={props.project.repo_url} clickable/>*/}
                 <IconButton aria-label={"GitHub Repo"} size={getIconSize(props.is_xs)} component={Link}
                             href={props.project.repo_url}
                             color={"default"}>
-                    <GitHubIcon fontSize="inherit"
-                                htmlColor={props.dark_card_actions ? "#ffffff" : theme.palette.darkProjectActionIconColor.main}/>
+                    <GitHubIcon fontSize="inherit" htmlColor={t.iconColor}/>
                 </IconButton>
             </Tooltip>}
             {!props.is_xs && props.project.project_website_url !== "" && <Tooltip title={`Project Website`} arrow>
@@ -479,21 +566,20 @@ const ProjectDisplay: React.FunctionComponent<ProjectProps> = (props: ProjectPro
                             aria-label={"Project Website Button"}
                             component={Link}
                             href={props.project.project_website_url}>
-                    <WebIcon fontSize="inherit"
-                             htmlColor={props.dark_card_actions ? "#ffffff" : theme.palette.darkProjectActionIconColor.main}/>
+                    <WebIcon fontSize="inherit" htmlColor={t.iconColor}/>
                 </IconButton>
             </Tooltip>}
             {useMenuForPapersAndSlides() ? <SlideAndPaperLinksMenu project={props.project} is_xs={props.is_xs}/> :
                 <SlideAndPaperLinks project={props.project} is_xs={props.is_xs}
-                                    dark_card_actions={props.dark_card_actions}/>}
+                                    iconColor={t.iconColor}/>}
             <Button
                 size={getIconSize(props.is_xs)}
                 style={{
                     marginLeft: "auto",
-                    color: props.dark_card_actions ? "#ffffff" : theme.palette.darkProjectActionIconColor.main,
+                    color: t.expandButtonColor,
                 }}
                 endIcon={<ExpandMoreIcon fontSize="inherit"
-                                         htmlColor={props.dark_card_actions ? "#ffffff" : theme.palette.darkProjectActionIconColor.main}
+                                         htmlColor={t.expandButtonColor}
                                          style={{transform: (props.expanded ? "rotate(180deg)" : "")}}/>}
                 onClick={() => onClickCard()} aria-label={"Expand Project Card Button"}>
                 {props.expanded ? "Less" : "More"}
@@ -512,7 +598,7 @@ const ProjectDisplay: React.FunctionComponent<ProjectProps> = (props: ProjectPro
     const questionsAndAnswers = (
         <div className={styles.project_faq}>
             <Stack direction={"column"}>
-                <Typography align={'left'} variant={'h5'} sx={{paddingBottom: "1rem"}}><b>Frequently Asked Questions</b></Typography>
+                <Typography align={'left'} variant={'h5'} sx={{paddingBottom: "1rem", color: t.faqTitleColor}}><b>Frequently Asked Questions</b></Typography>
                 <div>
                     {props.project.questionsAndAnswers?.map((questionAndAnswer: QuestionAndAnswer, index: number) => (
                         <Accordion key={`project-${props.project.name}-faq-${index}`} onChange={() => highlightAll()}>
@@ -526,8 +612,8 @@ const ProjectDisplay: React.FunctionComponent<ProjectProps> = (props: ProjectPro
                                 {getAnswer(questionAndAnswer)}
                             </AccordionDetails>
                             {questionAndAnswer.read_more_url && <AccordionActions>
-                                <Button style={{color: "#2424ea"}} endIcon={<OpenInNew
-                                    htmlColor={props.dark_card_actions ? "#ffffff" : theme.palette.darkProjectActionIconColor.main}/>}
+                                <Button style={{color: t.expandButtonColor}} endIcon={<OpenInNew
+                                    htmlColor={t.iconColor}/>}
                                         href={questionAndAnswer.read_more_url}
                                         component={Link}>
                                     Learn More
@@ -571,15 +657,17 @@ const ProjectDisplay: React.FunctionComponent<ProjectProps> = (props: ProjectPro
             <Card
                 sx={{
                     width: props.is_xs ? "95%" : "100%",
-                    background: props.dark_card_actions ? theme.palette.darkProjectActionIconColor.main : "#ffffff",
+                    bgcolor: t.cardBg,
+                    backgroundImage: t.cardBgImage,
                     margin: props.is_xs ? "0 auto" : undefined,
                 }}
-                className={styles.project_section_card}
+                className={`${styles.project_section_card} ${styles[`project_section_card_${t.scssClass}`] || ''}`}
             >
                 <CardActionArea onClick={() => onClickCardActionArea()} sx={{
                     width: "100%",
                 }}>
-                    <CardMedia className={styles.project_media_background} onClick={() => onClickCard()}>
+                    <CardMedia className={styles.project_media_background} onClick={() => onClickCard()}
+                              sx={{background: t.mediaBg}}>
                         <div style={{
                             position: 'relative',
                             margin: "0 auto",
@@ -605,7 +693,8 @@ const ProjectDisplay: React.FunctionComponent<ProjectProps> = (props: ProjectPro
                         }}
                     >
                         <ProjectDescription project={props.project} is_xs={props.is_xs}
-                                            onClickCard={onClickCard} expanded={props.expanded}/>
+                                            onClickCard={onClickCard} expanded={props.expanded}
+                                            textColor={t.descriptionColor}/>
                         <Stack direction={"column"}
                                spacing={1}
                                justifyContent={"center"}
