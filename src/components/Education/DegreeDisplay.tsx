@@ -214,6 +214,8 @@ const DegreeDisplaySide: React.FunctionComponent<DegreeDisplaySideProps> = (prop
                     flexGrow: 1,
                     width: "100%",
                     py: 1,
+                    borderRadius: 0,
+                    '& .MuiCardActionArea-focusHighlight': {borderRadius: 0},
                 }}
             >
                 <CardMedia sx={{flexShrink: 0, mt: 1, mb: 1.5}}>
