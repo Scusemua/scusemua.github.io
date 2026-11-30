@@ -37,7 +37,10 @@ $base: value 1.35;
     @extend .project_section;
     margin: 0 auto;
     pointer-events: auto;
-    box-shadow: 0px 5px 15px rgba(0, 0, 0, .4);
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    transition: box-shadow 0.3s ease;
 
     &_header {
       justify-content: center;
@@ -45,7 +48,7 @@ $base: value 1.35;
     }
 
     &:hover {
-      box-shadow: 0px 5px 15px rgba(0, 0, 0, .6);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
   }
 
@@ -110,7 +113,7 @@ $base: value 1.35;
 
   &_media_background {
     background: #1C192E;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     height: 150px;
     width: 100%;
   }

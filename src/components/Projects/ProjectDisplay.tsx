@@ -17,7 +17,7 @@ import {
     CardHeader,
     CardMedia,
     Chip,
-    Collapse, ListItemIcon, ListItemText, Menu, MenuItem,
+    ListItemIcon, ListItemText, Menu, MenuItem,
     Stack,
     Tooltip, useMediaQuery
 } from "@mui/material";
@@ -65,15 +65,15 @@ interface DescriptionProps {
     project: Project;
     is_xs: boolean;
     expanded: boolean;
-    isPreview: boolean;
     onClickCard: () => void;
 }
 
 const CustomCardActions = styled(CardActions)(({theme}) => ({
     flexWrap: 'wrap',
     gap: theme.spacing(1),
-    rowGap: theme.spacing(3),
+    rowGap: theme.spacing(1.5),
     alignItems: 'center',
+    padding: theme.spacing(1, 2),
 }));
 
 const ProjectDescription: React.FunctionComponent<DescriptionProps> = (props: DescriptionProps) => {
@@ -85,41 +85,18 @@ const ProjectDescription: React.FunctionComponent<DescriptionProps> = (props: De
         descriptions = props.project.description as string[];
     }
 
-    const getClassName = (): string => {
-        let className: string = "";
-
-        if (props.isPreview) {
-            className += styles.project_description_preview + " ";
-
-            if (props.expanded) {
-                className += styles.project_description_hidden + " ";
-            }
-        } else {
-            if (props.expanded) {
-                className += styles.project_description_full + " ";
-            } else {
-                className += styles.project_description_full_collapsed + " ";
-            }
-        }
-
-        return className;
-    }
-
     return <Typography
         onClick={() => props.onClickCard()}
         variant="body1"
         component={"div"}
-        className={styles.project_description + " " + getClassName()}
-        // className={props.expanded ? "" : styles.project_description_collapsed}
+        className={styles.project_description}
         style={{
-            // marginTop: "1rem",
-            paddingLeft: "0.5rem",
-            paddingRight: "0.5rem",
+            paddingLeft: "0.75rem",
+            paddingRight: "0.75rem",
             fontSize: props.is_xs ? "0.9rem" : "",
-            marginBottom: props.project.architectureDiagram ? "1rem" : "0rem",
+            marginBottom: props.project.architectureDiagram ? "0.75rem" : "0",
         }}
     >
-        {/*{descriptions.join(' ')}*/}
         {descriptions.map((line: string, idx: number) => {
             if (idx > 0) {
                 return (<div key={`project-${props.project.name}-desc-line-${idx}`}><br/>{line}</div>);
@@ -437,7 +414,7 @@ const ProjectDisplay: React.FunctionComponent<ProjectProps> = (props: ProjectPro
     const architectureDiagram = (<div style={{
         justifyContent: "center",
         textAlign: "center",
-        marginBottom: props.is_xs ? "1rem" : "0rem",
+        marginBottom: props.is_xs ? "1rem" : "0.5rem",
         width: "100%",
     }}>
         <Stack spacing={props.is_xs ? 2 : 1} direction={'column'}>
@@ -483,7 +460,7 @@ const ProjectDisplay: React.FunctionComponent<ProjectProps> = (props: ProjectPro
             disableSpacing={true}
             sx={{
                 background: props.dark_card_actions ? "#1c192f" : "#ffffff",
-                marginBottom: props.is_xs ? "10px" : "0px",
+                borderTop: props.dark_card_actions ? '1px solid rgba(255,255,255,0.06)' : '1px solid rgba(0,0,0,0.06)',
             }}
         >
             {props.project.repo_url !== "" && <Tooltip title={"GitHub"} arrow>
@@ -563,7 +540,7 @@ const ProjectDisplay: React.FunctionComponent<ProjectProps> = (props: ProjectPro
         </div>
     );
 
-    const getExpandedHeight = (): string => {
+    const getExpandedMaxHeight = (): string => {
         let height: number = 20;
 
         if (props.project.questionsAndAnswers && props.project.questionsAndAnswers.length > 0) {
@@ -593,11 +570,10 @@ const ProjectDisplay: React.FunctionComponent<ProjectProps> = (props: ProjectPro
         <Tiltable height={'auto'} hoverScale={1} rotationFactor={getRotationFactor()}>
             <Card
                 sx={{
-                    boxShadow: 3,
                     width: props.is_xs ? "95%" : "100%",
                     background: props.dark_card_actions ? theme.palette.darkProjectActionIconColor.main : "#ffffff",
+                    margin: props.is_xs ? "0 auto" : undefined,
                 }}
-                raised={true}
                 className={styles.project_section_card}
             >
                 <CardActionArea onClick={() => onClickCardActionArea()} sx={{
@@ -621,38 +597,24 @@ const ProjectDisplay: React.FunctionComponent<ProjectProps> = (props: ProjectPro
                     {cardHeader}
                     <CardContent
                         style={{
-                            height: (props.expanded ? getExpandedHeight() : "6rem"),
-                            transition: "height 0.25s ease-in-out",
+                            minHeight: props.expanded ? undefined : "6rem",
+                            maxHeight: (props.expanded ? getExpandedMaxHeight() : "6rem"),
+                            transition: "max-height 0.3s ease-in-out",
                             scrollbarGutter: "stable",
-                            overflow: "auto",
+                            overflow: props.expanded ? "auto" : "hidden",
                         }}
                     >
-                        <div style={{position: "relative"}}>
-                            <ProjectDescription project={props.project} is_xs={props.is_xs} isPreview={true}
-                                                onClickCard={onClickCard} expanded={props.expanded}
-                            />
-                            <Collapse
-                                in={props.expanded}
-                                unmountOnExit
-                                timeout={"auto"}
-                                sx={{
-                                    marginBottom: "-1rem",
-                                    position: "relative",
-                                }}
-                            >
-                                <ProjectDescription project={props.project} is_xs={props.is_xs} isPreview={false}
-                                                    onClickCard={onClickCard} expanded={props.expanded}/>
-                                <Stack direction={"column"}
-                                       spacing={1}
-                                       justifyContent={"center"}
-                                       alignItems={"center"}
-                                       alignContent={"center"}>
-                                    {props.project.architectureDiagram && architectureDiagram}
-                                    {props.project.questionsAndAnswers && questionsAndAnswers}
-                                    {keywords}
-                                </Stack>
-                            </Collapse>
-                        </div>
+                        <ProjectDescription project={props.project} is_xs={props.is_xs}
+                                            onClickCard={onClickCard} expanded={props.expanded}/>
+                        <Stack direction={"column"}
+                               spacing={1}
+                               justifyContent={"center"}
+                               alignItems={"center"}
+                               alignContent={"center"}>
+                            {props.project.architectureDiagram && architectureDiagram}
+                            {props.project.questionsAndAnswers && questionsAndAnswers}
+                            {keywords}
+                        </Stack>
                     </CardContent>
                 </CardActionArea>
                 {cardActions}
