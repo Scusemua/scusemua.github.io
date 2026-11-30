@@ -10,14 +10,12 @@ import {
     Card,
     CardActionArea, CardActions,
     CardContent,
-    CardHeader,
     CardMedia,
     List,
     ListItem, ListItemAvatar, ListItemText,
     Stack,
     Tooltip, useMediaQuery
 } from "@mui/material";
-import {motion} from "framer-motion";
 
 import Image from "next/image";
 import ArticleIcon from "@mui/icons-material/Article";
@@ -25,8 +23,68 @@ import {LibraryBooks} from "@mui/icons-material";
 import theme from "@src/app/theme";
 import SchoolIcon from "@mui/icons-material/School";
 import Tiltable from "@src/components/Effects/Tiltable";
-import {useSettings} from "@src/components/Context/SettingsContext";
+import {useSettings, CardStyle} from "@src/components/Context/SettingsContext";
 import FlippableCard from "@src/components/Effects/FlippableCard";
+
+interface CardStyleTokens {
+    title: string;
+    subject: string;
+    institution: string;
+    meta: string;
+    thesis: string;
+    button: string;
+    buttonHover: string;
+    listPrimary: string;
+    listSecondary: string;
+    avatarBg: string;
+    avatarColor: string;
+    listBg: string;
+    cardBg: string;
+    cardBgImage: string;
+    borderTopColor: string;
+    scssClass: string;
+}
+
+const styleTokens: Record<CardStyle, CardStyleTokens> = {
+    'dark-glass': {
+        title: '#EFF6EE',
+        subject: 'rgba(255,255,255,0.92)',
+        institution: 'rgba(255,255,255,0.75)',
+        meta: 'rgba(255,255,255,0.65)',
+        thesis: 'rgba(255,255,255,0.72)',
+        button: '#90b0ff',
+        buttonHover: '#b8ccff',
+        listPrimary: 'rgba(255,255,255,0.92)',
+        listSecondary: 'rgba(255,255,255,0.65)',
+        avatarBg: 'rgba(255,255,255,0.08)',
+        avatarColor: '#EFF6EE',
+        listBg: 'transparent',
+        cardBg: 'transparent',
+        cardBgImage: 'none',
+        borderTopColor: 'rgba(255,255,255,0.06)',
+        scssClass: 'dark_glass',
+    },
+    'white': {
+        title: 'text.primary',
+        subject: 'text.secondary',
+        institution: 'text.secondary',
+        meta: 'text.secondary',
+        thesis: 'text.secondary',
+        button: '#3f51b5',
+        buttonHover: '#5c6bc0',
+        listPrimary: 'text.primary',
+        listSecondary: 'text.secondary',
+        avatarBg: '#e8eaf6',
+        avatarColor: '#3f51b5',
+        listBg: 'background.paper',
+        cardBg: '#fff',
+        cardBgImage: 'unset',
+        borderTopColor: 'rgba(0,0,0,0.08)',
+        scssClass: 'white',
+    },
+};
+
+const ACTIVE_CARD_STYLE: CardStyle = 'dark-glass';
 
 interface DegreeDisplayProps {
     degree: DegreeInfo;
@@ -53,44 +111,49 @@ const DoctorOfPhilosophy: string = "Doctor of Philosophy";
 
 interface ThesisDisplayProps {
     degree: DegreeInfo;
+    tokens: CardStyleTokens;
 }
 
 const ThesisDisplay: React.FunctionComponent<ThesisDisplayProps> = (props: ThesisDisplayProps) => {
-    return (<Stack direction={"column"} spacing={0} sx={{alignItems: "center", justifyContent: "center"}}>
-        <Typography sx={{color: 'text.secondary', width: "90%", marginBottom: "5px"}}
-                    variant={"h6"}><b>{props.degree.thesisKind}: </b>
-            <i>{props.degree.thesisTitle}</i></Typography>
+    return (<Stack direction={"column"} spacing={0} sx={{alignItems: "center", justifyContent: "center", px: 2}}>
+        <Typography sx={{color: props.tokens.thesis, lineHeight: 1.5, fontSize: '1.1rem'}} variant={"body1"}>
+            <b>{props.degree.thesisKind}: </b>
+            <i>{props.degree.thesisTitle}</i>
+        </Typography>
     </Stack>);
 }
 
 interface DegreeSubHeaderProps {
     degree: DegreeInfo;
     variant: 'front' | 'back';
+    tokens: CardStyleTokens;
 }
 
 const DegreeSubHeader: React.FunctionComponent<DegreeSubHeaderProps> = (props: DegreeSubHeaderProps) => {
     if (props.variant === "front") {
-        return (<Stack direction={'column'}>
-            <Typography gutterBottom variant="h5" component="div"
-                        sx={{color: 'text.secondary'}}>{props.degree.subject}</Typography>
-            <Typography variant="h6"
-                        sx={{color: 'text.secondary'}}>
+        return (<Stack direction={'column'} spacing={0.25}>
+            <Typography gutterBottom variant="h4" component="div"
+                        sx={{color: props.tokens.subject, fontSize: '1.75rem'}}>{props.degree.subject}</Typography>
+            <Typography variant="h5"
+                        sx={{color: props.tokens.institution, fontSize: '1.4rem'}}>
                 {props.degree.institution}
             </Typography>
-            <Typography variant="subtitle1"
-                        sx={{color: 'text.secondary'}}>
+            <Typography variant="h6"
+                        sx={{color: props.tokens.meta, fontSize: '1.15rem'}}>
                 {props.degree.endDate}, <b>GPA:</b> {props.degree.gpa}.0
             </Typography>
         </Stack>);
     }
 
-    return (<Typography variant="h6"
-                        sx={{color: 'text.secondary'}}>
+    return (<Typography variant="h5"
+                        sx={{color: props.tokens.subject, fontSize: '1.4rem'}}>
         {"Selected Coursework"}
     </Typography>);
 }
 
 const DegreeDisplaySide: React.FunctionComponent<DegreeDisplaySideProps> = (props: DegreeDisplaySideProps) => {
+    const t = styleTokens[ACTIVE_CARD_STYLE];
+
     const getDegreeText = (): string => {
         if (!props.is_xl) {
             return props.degree.degree;
@@ -107,18 +170,22 @@ const DegreeDisplaySide: React.FunctionComponent<DegreeDisplaySideProps> = (prop
         <List sx={{
             overflow: "auto",
             width: "100%",
-            bgcolor: 'background.paper',
+            bgcolor: t.listBg,
             maxHeight: '250px',
-            marginTop: "-1rem",
         }}>
             {props.degree.coursework?.map((course: CourseInfo, index: number) => {
                 return (<ListItem key={`course-${course.name}-term-${course.term}-${index}`}>
                     <ListItemAvatar>
-                        <Avatar>
+                        <Avatar sx={{bgcolor: t.avatarBg, color: t.avatarColor}}>
                             {course.icon ? course.icon : <LibraryBooks/>}
                         </Avatar>
                     </ListItemAvatar>
-                    <ListItemText primary={course.name} secondary={`Grade: ${course.grade}, Term: ${course.term}`}/>
+                    <ListItemText
+                        primary={course.name}
+                        secondary={`Grade: ${course.grade}, Term: ${course.term}`}
+                        primaryTypographyProps={{sx: {color: t.listPrimary, fontSize: '1.05rem'}}}
+                        secondaryTypographyProps={{sx: {color: t.listSecondary, fontSize: '0.95rem'}}}
+                    />
                 </ListItem>);
             })}
         </List>
@@ -126,67 +193,78 @@ const DegreeDisplaySide: React.FunctionComponent<DegreeDisplaySideProps> = (prop
 
     return (
         <Card
-            sx={{height: `${props.height || 550}px`, width: "100%", position: "relative"}}
-            className={styles.education_degree_container_card}
+            sx={{
+                height: `${props.height || 550}px`,
+                width: "100%",
+                display: "flex",
+                flexDirection: "column",
+                bgcolor: t.cardBg,
+                backgroundImage: t.cardBgImage,
+                color: t.title,
+            }}
+            className={`${styles.education_degree_container_card} ${styles[`education_degree_container_card_${t.scssClass}`] || ''}`}
         >
-            <CardActionArea onClick={props.handleClick} sx={{
-                height: props.variant === "front" ? "87.5%" : "100%", position: 'relative', width: "100%"
-            }}>
-                <div style={{
-                    justifyContent: "center",
-                    textAlign: "center",
+            <CardActionArea
+                onClick={props.handleClick}
+                sx={{
+                    display: "flex",
+                    flexDirection: "column",
                     alignItems: "center",
+                    justifyContent: "flex-start",
+                    flexGrow: 1,
                     width: "100%",
-                    marginTop: "auto",
-                    position: "absolute",
-                    top: 0,
+                    py: 1,
+                }}
+            >
+                <CardMedia sx={{flexShrink: 0, mt: 1, mb: 1.5}}>
+                    <div style={{
+                        position: 'relative',
+                        width: '120px',
+                        height: '80px',
+                        margin: '0 auto',
+                    }}>
+                        <Image
+                            src={GMU_Logo}
+                            fill
+                            alt="George Mason University Logo"
+                            style={{objectFit: 'contain'}}
+                        />
+                    </div>
+                </CardMedia>
+                <CardContent sx={{
+                    width: "100%",
+                    flexGrow: 1,
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    pt: 1,
+                    px: 2,
+                    '&:last-child': {pb: 1},
                 }}>
-                    <CardMedia>
-                        <div style={{
-                            position: 'relative',
-                            width: '150px',
-                            height: '100px',
-                            margin: '0.5rem auto 0 auto',
-                            display: "inline-block",
-                        }}>
-                            <Image
-                                src={GMU_Logo}
-                                fill
-                                alt="Project Logo"
-                                style={{objectFit: 'cover'}}
-                            />
-                        </div>
-                    </CardMedia>
-                    <CardContent sx={{height: "100%", width: "100%"}}>
-                        <CardHeader
-                            title={
-                                <Typography gutterBottom variant="h4" component="div">
-                                    {getDegreeText()}
-                                </Typography>
-                            }
-                            subheader={<DegreeSubHeader variant={props.variant} degree={props.degree}/>}
-                        >
-                        </CardHeader>
-                        {props.variant === 'front' && props.degree.hasThesis && <ThesisDisplay degree={props.degree}/>}
-                        {props.variant === 'back' && courseList}
-                    </CardContent>
-                </div>
+                    <Typography gutterBottom variant="h3" component="div" sx={{color: t.title, mb: 0.5, fontSize: '2.5rem'}}>
+                        {getDegreeText()}
+                    </Typography>
+                    <DegreeSubHeader variant={props.variant} degree={props.degree} tokens={t}/>
+                    {props.variant === 'front' && props.degree.hasThesis &&
+                        <Stack sx={{mt: 'auto', pt: 1.5}}>
+                            <ThesisDisplay degree={props.degree} tokens={t}/>
+                        </Stack>
+                    }
+                    {props.variant === 'back' && courseList}
+                </CardContent>
             </CardActionArea>
             {props.variant === 'front' &&
                 <CardActions sx={{
                     justifyContent: "center",
-                    textAlign: "center",
-                    marginLeft: "auto",
-                    marginRight: "auto",
-                    position: "absolute",
-                    left: 0,
-                    bottom: 0,
-                    right: 0,
+                    px: 2,
+                    pb: 1.5,
+                    flexShrink: 0,
+                    borderTop: `1px solid ${t.borderTopColor}`,
                 }}>
                     {props.degree.thesisFile &&
                         <Button size="large"
                                 startIcon={<ArticleIcon fontSize="inherit"/>}
-                                style={{color: "#292cc1", width: "50%"}}
+                                sx={{color: t.button, fontWeight: 500, flex: 1, fontSize: '0.95rem', '&:hover': {color: t.buttonHover}}}
                                 onClick={(event) => {
                                     event.stopPropagation();
                                     event.preventDefault();
@@ -204,11 +282,11 @@ const DegreeDisplaySide: React.FunctionComponent<DegreeDisplaySideProps> = (prop
                     >
                         <Button size="large"
                                 startIcon={<SchoolIcon fontSize="inherit"/>}
-                                style={{color: "info", width: props.degree.thesisFile ? "50%" : "100%"}}
-                                aria-label={"View Selected Coursework Button"}
+                                sx={{color: t.button, fontWeight: 500, flex: 1, fontSize: '0.95rem', '&:hover': {color: t.buttonHover}}}
+                                aria-label={"Selected Coursework Button"}
                                 onClick={props.handleClick}
                         >
-                            View Selected Coursework
+                            Selected Coursework
                         </Button>
                     </Tooltip>
                 </CardActions>}

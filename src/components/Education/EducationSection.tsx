@@ -83,17 +83,16 @@ const EducationContent: React.FunctionComponent = () => {
     }
 }
 
-// const EducationSection: React.FunctionComponent<EducationSectionProps> = (props: EducationSectionProps) => {
 const EducationSection = forwardRef<HTMLDivElement>((_props, ref) => {
     const mq_xs = useMediaQuery(theme.breakpoints.only('xs'));
-
-    const mq_xl = useMediaQuery(theme.breakpoints.only('xl'));
 
     return (<div className={`${styles.education}`} id="education" ref={ref}>
         <Typography variant={mq_xs ? "h2" : "h1"} className={styles.education_header_text}>{mq_xs ? "School" : "Education"}</Typography>
         <div style={{
-            width: mq_xl ? "90%" : "100%",
+            width: "100%",
+            maxWidth: "1800px",
             margin: "0 auto",
+            padding: "0 1rem",
         }}>
             <EducationContent/>
         </div>

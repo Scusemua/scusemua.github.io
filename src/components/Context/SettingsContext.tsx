@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useMemo, ReactNode } from "react";
 
+export type CardStyle = 'dark-glass' | 'white';
+
 interface SettingsContextType {
     rotationMultiplier: number;
     setRotationMultiplier: (value: number) => void;
